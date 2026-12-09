@@ -13,6 +13,8 @@ from qiskit import QuantumCircuit
 #• A sufficiently good approximation of the number π = 3.1415.... For instance, you can
 #call import numpy as np and then use np.pi.
 
+
+
 #1.2
 def apply_qft(n, circuit):
     for j in range(n-1, -1, -1):
@@ -27,8 +29,31 @@ def apply_qft(n, circuit):
             
     
 #n=3  
-n=4
-circuit = QuantumCircuit (n ,0)
-apply_qft (n , circuit )
-print ( circuit )
-print ()
+#n=4
+#circuit = QuantumCircuit (n ,0)
+#apply_qft (n , circuit )
+#print ( circuit )
+#print ()
+
+
+
+#1.3
+def apply_iqft(n, circuit):
+    for i in range(n//2 - 1, -1, -1):
+        circuit.swap(i, n-i-1)
+        
+    circuit.barrier()
+    
+    for j in range(n):
+        for k in range(j):
+            theta = np.pi / (2**(j-k))
+            circuit.cp(-theta,j,k)
+        circuit.h(j)
+        circuit.barrier()
+    circuit.barrier()
+    
+#n = 4
+#circuit = QuantumCircuit (n ,0)
+#apply_iqft (n , circuit )
+#print ( circuit )
+#print ()
