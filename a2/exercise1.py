@@ -57,3 +57,48 @@ def apply_iqft(n, circuit):
 #apply_iqft (n , circuit )
 #print ( circuit )
 #print ()
+
+
+
+#1.4
+def apply_qft_gen(qubits, circuit):
+    for j in range(len(qubits)-1, -1, -1):
+        circuit.barrier()
+        circuit.h(qubits[j])
+        for k in range(j-1, -1, -1):
+            theta = np.pi / (2**(j-k))
+            circuit.cp(theta,qubits[j],qubits[k])
+    circuit.barrier()
+    for i in range(len(qubits)//2):
+        circuit.swap(qubits[i], qubits[len(qubits)-i-1])
+        
+def apply_iqft_gen(qubits, circuit):
+    for i in range(len(qubits)//2 - 1, -1, -1):
+        circuit.swap(qubits[i], qubits[len(qubits)-i-1])
+        
+    circuit.barrier()
+    
+    for j in range(len(qubits)):
+        for k in range(j):
+            theta = np.pi / (2**(j-k))
+            circuit.cp(-theta,qubits[j],qubits[k])
+        circuit.h(qubits[j])
+        circuit.barrier()
+    circuit.barrier()
+    
+# Test QFT generalized
+qubits = [3, 1, 4]
+circuit = QuantumCircuit(5, 0)
+
+apply_qft_gen(qubits, circuit)
+
+print("QFT:")
+print(circuit)
+
+# Test IQFT generalized
+circuit = QuantumCircuit(5, 0)
+
+apply_iqft_gen(qubits, circuit)
+
+print("IQFT:")
+print(circuit)
